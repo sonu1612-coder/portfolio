@@ -1,12 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Globe, Mail, Phone, Sparkles, Terminal, Cpu, Code, Coffee, Layers } from 'lucide-react';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { Globe, Mail, Phone, Sparkles, Terminal, Cpu, Code, Coffee, Layers, ExternalLink, X, Send, ChevronRight } from 'lucide-react';
+import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
 import profilePic from './assets/profile.png';
+import emotionUiImg from './assets/emotion_ui.png';
+import faceDetectImg from './assets/face_emotion_detection.png';
+import faceNodesImg from './assets/face_nodes.png';
 import {
   getProfile,
   getServices,
+  getProjects,
   type ProfileData,
   type ServiceData,
+  type ProjectData,
 } from './sanity';
 
 // --- INLINE SVGS FOR BRAND ICONS (Lucide v1.x fallback) ---
@@ -453,7 +458,7 @@ const DakshHero: React.FC<{ profile: ProfileData }> = ({ profile }) => {
         <nav className="flex items-center justify-between px-6 md:px-10 pt-6 md:pt-8 w-full z-30 relative">
           <span className="text-[#D7E2EA] font-semibold text-lg tracking-wider">{profile.name.toUpperCase()}</span>
           <div className="flex items-center gap-4 sm:gap-6 md:gap-10">
-            {['About', 'Services', 'Projects', 'Contact'].map((link) => (
+            {['About', 'Services', 'Skills', 'Credentials', 'Projects', 'Contact'].map((link) => (
               <a
                 key={link}
                 href={`#daksh-${link.toLowerCase()}`}
@@ -960,10 +965,594 @@ const defaultServices: ServiceData[] = [
   },
 ];
 
+// --- CREDENTIALS SECTION (Certificates, Internship, Experience) ---
+
+interface CredentialItem {
+  type: 'image' | 'pdf';
+  tag: string;           // e.g. "Course Certificate"
+  tagColor: string;      // Tailwind gradient classes
+  title: string;
+  issuer: string;
+  date: string;
+  src: string;           // image src or pdf href
+  description: string;
+}
+
+const credentials: CredentialItem[] = [
+  {
+    type: 'pdf',
+    tag: 'Internship',
+    tagColor: 'from-violet-500 to-purple-600',
+    title: 'Internship Certificate',
+    issuer: 'Organisation — Industry Experience',
+    date: '2025–2026',
+    src: '/cert_internship_daksh.pdf',
+    description: 'Awarded upon successful completion of a professional internship, demonstrating real-world application of development skills.',
+  },
+  {
+    type: 'pdf',
+    tag: 'IBM • ML Course',
+    tagColor: 'from-blue-500 to-cyan-500',
+    title: 'IBM SkillsBuild — ML Project-Based Learning',
+    issuer: 'IBM SkillsBuild',
+    date: '2025',
+    src: '/cert_ibm_skillsbuild_ml.pdf',
+    description: 'Completed IBM\'s Machine Learning PBL curriculum covering supervised learning, model evaluation, and hands-on project work.',
+  },
+  {
+    type: 'pdf',
+    tag: 'Experience Letter',
+    tagColor: 'from-emerald-500 to-teal-500',
+    title: 'Professional Experience Letter',
+    issuer: 'Issuing Organisation',
+    date: '2025–2026',
+    src: '/experience_letter_daksh.pdf',
+    description: 'Official letter attesting to professional experience, responsibilities, and contributions during employment.',
+  },
+  {
+    type: 'image',
+    tag: 'Bootcamp',
+    tagColor: 'from-amber-500 to-orange-500',
+    title: 'Web Scraping & Sentiment Analysis Bootcamp',
+    issuer: 'Lokmanya Tilak College of Engineering — Coding Club CSE-AIML',
+    date: 'Feb 9–13, 2026',
+    src: '/cert_ltce_webscraping.jpg',
+    description: 'Successfully completed an intensive 5-day bootcamp on Web Scraping and Sentiment Analysis, organised by the CSE-AIML Coding Club.',
+  },
+  {
+    type: 'image',
+    tag: 'AI Workshop',
+    tagColor: 'from-pink-500 to-rose-500',
+    title: 'AI for Students: Build Your Own Generative AI Model',
+    issuer: 'NxtWave™ — by AI Expert Mr. Abhinav Devaguptapu',
+    date: 'Feb 10, 2025',
+    src: '/cert_nxtwave_ai.jpg',
+    description: 'Participated in a hands-on workshop on building Generative AI models, gaining skills essential for the AI era.',
+  },
+];
+
+// Lightbox for full-screen image preview
+const ImageLightbox: React.FC<{ src: string; title: string; onClose: () => void }> = ({ src, title, onClose }) => (
+  <motion.div
+    initial={{ opacity: 0 }}
+    animate={{ opacity: 1 }}
+    exit={{ opacity: 0 }}
+    className="fixed inset-0 z-[1000] flex items-center justify-center p-4"
+    onClick={(e) => e.target === e.currentTarget && onClose()}
+  >
+    <div className="absolute inset-0 bg-black/92 backdrop-blur-sm" onClick={onClose} />
+    <motion.div
+      initial={{ scale: 0.85, opacity: 0 }}
+      animate={{ scale: 1, opacity: 1 }}
+      exit={{ scale: 0.85, opacity: 0 }}
+      transition={{ type: 'spring', stiffness: 280, damping: 26 }}
+      className="relative max-w-3xl w-full z-10"
+    >
+      <button
+        onClick={onClose}
+        className="absolute -top-10 right-0 text-white/60 hover:text-white transition-colors flex items-center gap-2 text-sm"
+      >
+        <X className="w-4 h-4" /> Close
+      </button>
+      <img
+        src={src}
+        alt={title}
+        className="w-full rounded-2xl shadow-[0_0_80px_rgba(0,0,0,0.8)] border border-white/10"
+      />
+      <p className="text-center text-white/40 text-xs mt-3 font-mono">{title}</p>
+    </motion.div>
+  </motion.div>
+);
+
+const CredentialCard: React.FC<{ item: CredentialItem; index: number }> = ({ item, index }) => {
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+
+  return (
+    <>
+      <AnimatePresence>
+        {lightboxOpen && item.type === 'image' && (
+          <ImageLightbox src={item.src} title={item.title} onClose={() => setLightboxOpen(false)} />
+        )}
+      </AnimatePresence>
+
+      <FadeIn delay={index * 0.1} y={30} className="h-full">
+        <motion.div
+          whileHover={{ y: -5, scale: 1.015 }}
+          transition={{ type: 'spring', stiffness: 280, damping: 22 }}
+          className="group relative flex flex-col h-full rounded-3xl bg-[#111111] border border-[#D7E2EA]/10 overflow-hidden hover:border-[#D7E2EA]/25 transition-colors duration-300"
+          style={{ boxShadow: '0 10px 40px -15px rgba(0,0,0,0.7)' }}
+        >
+          {/* Preview area */}
+          <div className="relative w-full aspect-[16/9] bg-[#0a0a0a] overflow-hidden flex items-center justify-center">
+            {item.type === 'image' ? (
+              <>
+                <img
+                  src={item.src}
+                  alt={item.title}
+                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+                {/* Click to expand overlay */}
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  whileHover={{ opacity: 1 }}
+                  className="absolute inset-0 bg-black/50 flex items-center justify-center cursor-pointer"
+                  onClick={() => setLightboxOpen(true)}
+                >
+                  <div className="flex items-center gap-2 bg-white/10 backdrop-blur-sm border border-white/20 text-white text-sm font-medium px-5 py-2.5 rounded-full">
+                    <Sparkles className="w-4 h-4" />
+                    View Full Certificate
+                  </div>
+                </motion.div>
+              </>
+            ) : (
+              /* PDF cards get an elegant document preview */
+              <div className="w-full h-full flex flex-col items-center justify-center gap-3 p-6">
+                <div className={`p-4 rounded-2xl bg-gradient-to-br ${item.tagColor} shadow-lg`}>
+                  <svg className="w-8 h-8 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                    <line x1="16" y1="13" x2="8" y2="13" />
+                    <line x1="16" y1="17" x2="8" y2="17" />
+                    <polyline points="10 9 9 9 8 9" />
+                  </svg>
+                </div>
+                <span className="text-[#D7E2EA]/30 text-xs font-mono uppercase tracking-widest">PDF Document</span>
+              </div>
+            )}
+            {/* Top-left tag badge */}
+            <div className={`absolute top-3 left-3 bg-gradient-to-r ${item.tagColor} text-white text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full shadow-lg`}>
+              {item.tag}
+            </div>
+          </div>
+
+          {/* Card body */}
+          <div className="flex flex-col flex-1 gap-2 p-5">
+            <h3 className="text-[#D7E2EA] font-bold text-base leading-snug group-hover:text-white transition-colors duration-200">
+              {item.title}
+            </h3>
+            <p className="text-[#D7E2EA]/40 text-xs uppercase tracking-widest leading-relaxed">{item.issuer}</p>
+            <p className="text-[#D7E2EA]/55 text-sm leading-relaxed flex-1">{item.description}</p>
+
+            <div className="flex items-center justify-between mt-3 pt-3 border-t border-[#D7E2EA]/8">
+              <span className="text-[#D7E2EA]/30 text-xs font-mono">{item.date}</span>
+              {item.type === 'image' ? (
+                <button
+                  onClick={() => setLightboxOpen(true)}
+                  className="flex items-center gap-1.5 text-xs text-[#D7E2EA]/50 hover:text-[#D7E2EA] transition-colors duration-200 border border-[#D7E2EA]/10 hover:border-[#D7E2EA]/30 rounded-full px-3 py-1.5"
+                >
+                  <Sparkles className="w-3 h-3" /> Preview
+                </button>
+              ) : (
+                <a
+                  href={item.src}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  download
+                  className="flex items-center gap-1.5 text-xs text-[#D7E2EA]/50 hover:text-[#D7E2EA] transition-colors duration-200 border border-[#D7E2EA]/10 hover:border-[#D7E2EA]/30 rounded-full px-3 py-1.5"
+                >
+                  <ExternalLink className="w-3 h-3" /> Open PDF
+                </a>
+              )}
+            </div>
+          </div>
+
+          {/* Bottom gradient accent on hover */}
+          <motion.div
+            className={`absolute bottom-0 left-0 w-full h-[2px] bg-gradient-to-r ${item.tagColor} origin-left`}
+            initial={{ scaleX: 0 }}
+            whileHover={{ scaleX: 1 }}
+            transition={{ duration: 0.35 }}
+          />
+        </motion.div>
+      </FadeIn>
+    </>
+  );
+};
+
+const CredentialsSection: React.FC = () => (
+  <section
+    id="daksh-credentials"
+    className="bg-white rounded-t-[40px] sm:rounded-t-[50px] md:rounded-t-[60px] -mt-10 sm:-mt-12 md:-mt-14 z-20 relative px-5 sm:px-8 md:px-10 py-20 sm:py-24 md:py-32"
+  >
+    <div className="max-w-5xl mx-auto flex flex-col items-center">
+      <FadeIn delay={0}>
+        <h2 className="text-[#0C0C0C] font-black uppercase text-center text-[clamp(2.5rem,10vw,130px)] leading-none tracking-tight mb-4">
+          Credentials
+        </h2>
+      </FadeIn>
+      <FadeIn delay={0.1}>
+        <p className="text-[#0C0C0C]/40 text-center font-light uppercase tracking-widest text-[clamp(0.7rem,1.5vw,1rem)] mb-16 max-w-lg mx-auto leading-relaxed">
+          Certificates, internship & professional experience
+        </p>
+      </FadeIn>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 w-full">
+        {credentials.map((item, i) => (
+          <CredentialCard key={item.title} item={item} index={i} />
+        ))}
+      </div>
+    </div>
+  </section>
+);
+
+
+// --- PROJECTS SECTION ---
+
+// Fallback project data (shown when Sanity returns nothing)
+// Nutrify visual placeholder — rich gradient card used until real screenshots are added
+const NutrifyPlaceholder: React.FC<{ className?: string }> = ({ className = '' }) => (
+  <div className={`w-full h-full flex flex-col items-center justify-center gap-3 ${className}`}
+    style={{ background: 'linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%)' }}>
+    <div className="text-4xl select-none">🥗</div>
+    <span className="text-white/30 text-[10px] font-mono uppercase tracking-widest">nutrify.ai</span>
+  </div>
+);
+
+const defaultProjects: ProjectData[] = [
+  {
+    num: '01',
+    name: 'Face & Emotion Recognition',
+    category: 'AI · Computer Vision · Sem 3 Mini-Project',
+    link: 'https://face-and-emotion-recognization-powe-taupe.vercel.app/',
+    img1: faceDetectImg,
+    img2: faceNodesImg,
+    img3: emotionUiImg,
+  },
+  {
+    num: '02',
+    name: 'Nutrify — AI Nutrition Tracker',
+    category: 'Personal Project · AI · Health Tech',
+    link: 'https://nutrify-sage.vercel.app/',
+    img1: '__nutrify__',
+    img2: '__nutrify__',
+    img3: '__nutrify__',
+  },
+];
+
+// Helper: renders either a real image or a styled placeholder
+const ProjectImg: React.FC<{ src: string; alt: string; className?: string }> = ({ src, alt, className = '' }) => {
+  if (src === '__nutrify__') return <NutrifyPlaceholder className={`rounded-2xl ${className}`} />;
+  return <img src={src} alt={alt} className={`w-full h-full object-cover ${className}`} />;
+};
+
+const ProjectCard: React.FC<{ project: ProjectData; index: number }> = ({ project, index }) => {
+  const [hovered, setHovered] = useState(false);
+
+  return (
+    <FadeIn delay={index * 0.12} y={40} className="w-full">
+      <motion.div
+        onHoverStart={() => setHovered(true)}
+        onHoverEnd={() => setHovered(false)}
+        className="group relative w-full rounded-3xl border border-[#D7E2EA]/10 bg-[#111111] overflow-hidden transition-colors duration-300 hover:border-[#D7E2EA]/25"
+      >
+        {/* Top bar */}
+        <div className="flex items-center justify-between px-7 py-5 border-b border-[#D7E2EA]/10">
+          <div className="flex items-center gap-4">
+            <span className="font-black text-[#D7E2EA]/20 text-4xl leading-none select-none">{project.num}</span>
+            <div>
+              <p className="text-[#D7E2EA]/40 text-xs uppercase tracking-widest">{project.category}</p>
+              <h3 className="text-[#D7E2EA] font-bold text-lg sm:text-xl tracking-wide">{project.name}</h3>
+            </div>
+          </div>
+          <motion.a
+            href={project.link}
+            target="_blank"
+            rel="noopener noreferrer"
+            whileHover={{ scale: 1.1, rotate: 5 }}
+            whileTap={{ scale: 0.95 }}
+            className="flex items-center gap-2 bg-white/5 hover:bg-white/10 border border-[#D7E2EA]/15 text-[#D7E2EA] rounded-full px-5 py-2.5 text-sm font-medium transition-colors duration-200 shrink-0"
+          >
+            View
+            <ExternalLink className="w-3.5 h-3.5" />
+          </motion.a>
+        </div>
+
+        {/* Image grid */}
+        <div className="grid grid-cols-2 gap-3 p-5 h-[260px] sm:h-[320px]">
+          {/* Left column: two stacked images */}
+          <div className="flex flex-col gap-3">
+            <motion.div
+              animate={{ scale: hovered ? 1.03 : 1 }}
+              transition={{ duration: 0.5, ease: 'easeOut' }}
+              className="flex-1 rounded-2xl overflow-hidden bg-[#1a1a1a]"
+            >
+              <ProjectImg src={project.img1} alt={`${project.name} screenshot 1`} />
+            </motion.div>
+            <motion.div
+              animate={{ scale: hovered ? 1.03 : 1 }}
+              transition={{ duration: 0.5, ease: 'easeOut', delay: 0.05 }}
+              className="flex-1 rounded-2xl overflow-hidden bg-[#1a1a1a]"
+            >
+              <ProjectImg src={project.img2} alt={`${project.name} screenshot 2`} />
+            </motion.div>
+          </div>
+          {/* Right column: one large image */}
+          <motion.div
+            animate={{ scale: hovered ? 1.03 : 1 }}
+            transition={{ duration: 0.5, ease: 'easeOut', delay: 0.08 }}
+            className="rounded-2xl overflow-hidden bg-[#1a1a1a] h-full"
+          >
+            <ProjectImg src={project.img3} alt={`${project.name} screenshot 3`} />
+          </motion.div>
+        </div>
+
+        {/* Accent gradient line on hover */}
+        <motion.div
+          animate={{ opacity: hovered ? 1 : 0, scaleX: hovered ? 1 : 0 }}
+          transition={{ duration: 0.35 }}
+          className="absolute bottom-0 left-0 w-full h-[2px] bg-gradient-to-r from-purple-500 via-pink-500 to-orange-500 origin-left"
+        />
+      </motion.div>
+    </FadeIn>
+  );
+};
+
+const ProjectsSection: React.FC<{ projects: ProjectData[] }> = ({ projects }) => {
+  return (
+    <section
+      id="daksh-projects"
+      className="bg-[#0C0C0C] rounded-t-[40px] sm:rounded-t-[50px] md:rounded-t-[60px] -mt-10 sm:-mt-12 md:-mt-14 z-20 relative px-5 sm:px-8 md:px-10 py-20 sm:py-24 md:py-32"
+    >
+      <div className="max-w-5xl mx-auto flex flex-col items-center">
+        <FadeIn delay={0}>
+          <h2 className="hero-heading font-black uppercase leading-none tracking-tight text-center text-[clamp(3rem,12vw,160px)] mb-4">
+            Projects
+          </h2>
+        </FadeIn>
+        <FadeIn delay={0.1}>
+          <p className="text-[#D7E2EA]/50 text-center font-light uppercase tracking-widest text-[clamp(0.7rem,1.5vw,1rem)] mb-16 max-w-lg mx-auto leading-relaxed">
+            Real builds — AI-powered computer vision to sustainability tools
+          </p>
+        </FadeIn>
+        <div className="flex flex-col gap-6 w-full">
+          {projects.map((project, i) => (
+            <ProjectCard key={project.num + '-' + i} project={project} index={i} />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+
+// --- ASK THE DEV — CREATIVE INTERACTIVE FEATURE ---
+
+const devAnswers: Record<string, string> = {
+  'hello': '> Hey there! Daksh here. Ready to build something cool? 🚀',
+  'hi': '> Hey! What do you want to know about me?',
+  'who are you': '> I\'m Daksh — a developer, AI tinkerer, and content creator. I build things that think. 🧠',
+  'what is your favorite project': '> My Face & Emotion Recognition app — live at vercel! Real-time AI that reads emotions from your webcam. Still feels like sci-fi. 👁️',
+  'favorite project': '> Face & Emotion Recognition (Sem 3 mini-project). It detects faces + emotions in real-time. Check it live → https://face-and-emotion-recognization-powe-taupe.vercel.app/',
+  'skills': '> Python, AI/ML, React, C, C++, Java. But my real superpower? I use AI as a force multiplier for everything I build. ⚡',
+  'superpower': '> Vibe coding with AI. I can prototype an idea in hours that used to take weeks. It\'s not cheating — it\'s evolving. 😄',
+  'tech stack': '> React 19 + TypeScript + Vite + Tailwind for frontend. Python for AI/ML. Sanity CMS for content. Hosted on AWS Amplify.',
+  'aws': '> AWS Amplify powers this site! Global CDN, HTTPS, auto-deploys from GitHub. Chef\'s kiss. ☁️',
+  'contact': '> Shoot me an email: dakshchoudhary160@gmail.com — or find me on LinkedIn and GitHub from the links above!',
+  'github': '> github.com/sonu1612-coder — I push code regularly. Stars are appreciated 😅',
+  'hobbies': '> Building projects, making dev tutorials, exploring AI tools, and convincing myself I\'ll sleep early. Results: mixed.',
+  'coffee': '> Funny you ask — I run on caffeine and curiosity. Java the language, coffee the fuel. ☕',
+  'ai': '> AI is my playground. I\'ve built emotion detection, an AI nutrition tracker (Nutrify), and more. I live for this stuff.',
+  'nutrify': '> Nutrify is my personal project — an AI-powered nutrition tracker where you log meals and get smart calorie insights. Live at nutrify-sage.vercel.app 🥗',
+  'why dev': '> Because writing code is the closest thing to actual magic — you type symbols and worlds appear. Still blows my mind.',
+  'challenge': '> Hardest thing? Making AI feel human without it being creepy. That line is thinner than you\'d think.',
+  'fun fact': '> I once debugged a Python script for 3 hours only to find I had a missing comma. The comma heard me cry. 🫥',
+  'dream': '> Building an AI that genuinely helps people learn faster. Education + AI = my north star.',
+};
+
+const getDevAnswer = (input: string): string => {
+  const lower = input.toLowerCase().trim();
+  for (const key of Object.keys(devAnswers)) {
+    if (lower.includes(key)) return devAnswers[key];
+  }
+  return `> "${input}" — hmm, that\'s classified intel. Try: "skills", "favorite project", "fun fact", or "why dev".`;
+};
+
+interface Message {
+  role: 'user' | 'dev';
+  text: string;
+}
+
+const AskTheDevModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
+  const [messages, setMessages] = useState<Message[]>([
+    { role: 'dev', text: '> Welcome to Daksh\'s terminal. Ask me anything. Try "skills", "favorite project", or "fun fact".' },
+  ]);
+  const [input, setInput] = useState('');
+  const bottomRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages]);
+
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, []);
+
+  const submit = () => {
+    const trimmed = input.trim();
+    if (!trimmed) return;
+    const userMsg: Message = { role: 'user', text: trimmed };
+    const devMsg: Message = { role: 'dev', text: getDevAnswer(trimmed) };
+    setMessages((prev) => [...prev, userMsg, devMsg]);
+    setInput('');
+  };
+
+  const handleKey = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') submit();
+    if (e.key === 'Escape') onClose();
+  };
+
+  const suggestions = ['skills', 'favorite project', 'fun fact', 'why dev', 'hobbies'];
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="fixed inset-0 z-[999] flex items-center justify-center p-4"
+      onClick={(e) => e.target === e.currentTarget && onClose()}
+    >
+      {/* Backdrop */}
+      <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" />
+
+      <motion.div
+        initial={{ scale: 0.85, opacity: 0, y: 30 }}
+        animate={{ scale: 1, opacity: 1, y: 0 }}
+        exit={{ scale: 0.85, opacity: 0, y: 30 }}
+        transition={{ type: 'spring', stiffness: 280, damping: 28 }}
+        className="relative w-full max-w-lg bg-[#0e0e0e] border border-[#D7E2EA]/15 rounded-3xl overflow-hidden shadow-[0_0_80px_rgba(182,0,168,0.2)]"
+      >
+        {/* Terminal title bar */}
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-[#D7E2EA]/10 bg-[#141414]">
+          <div className="flex items-center gap-2">
+            <span className="w-3 h-3 rounded-full bg-red-500/70" />
+            <span className="w-3 h-3 rounded-full bg-yellow-500/70" />
+            <span className="w-3 h-3 rounded-full bg-green-500/70" />
+            <span className="ml-3 text-[#D7E2EA]/50 text-xs font-mono tracking-widest uppercase">daksh@portfolio ~ ask</span>
+          </div>
+          <button onClick={onClose} className="text-[#D7E2EA]/40 hover:text-[#D7E2EA] transition-colors">
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* Message log */}
+        <div className="h-72 overflow-y-auto px-5 py-4 flex flex-col gap-3 font-mono text-sm">
+          {messages.map((msg, i) => (
+            <motion.div
+              key={i}
+              initial={{ opacity: 0, x: msg.role === 'user' ? 10 : -10 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.25 }}
+              className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
+            >
+              <span
+                className={`px-4 py-2.5 rounded-2xl max-w-[85%] leading-relaxed ${
+                  msg.role === 'user'
+                    ? 'bg-purple-600/30 text-[#D7E2EA] border border-purple-500/20'
+                    : 'text-[#9EFC98] border border-green-500/10 bg-green-900/10'
+                }`}
+              >
+                {msg.role === 'user' && <span className="text-purple-400 mr-1">you:</span>}
+                {msg.text}
+              </span>
+            </motion.div>
+          ))}
+          <div ref={bottomRef} />
+        </div>
+
+        {/* Quick suggestions */}
+        <div className="px-5 pb-2 flex flex-wrap gap-2">
+          {suggestions.map((s) => (
+            <button
+              key={s}
+              onClick={() => { setInput(s); inputRef.current?.focus(); }}
+              className="flex items-center gap-1 text-xs text-[#D7E2EA]/40 hover:text-[#D7E2EA]/80 border border-[#D7E2EA]/10 hover:border-[#D7E2EA]/25 rounded-full px-3 py-1 transition-colors duration-200 font-mono"
+            >
+              <ChevronRight className="w-3 h-3" />
+              {s}
+            </button>
+          ))}
+        </div>
+
+        {/* Input */}
+        <div className="flex items-center gap-3 px-5 pb-5 pt-2">
+          <span className="text-green-400 font-mono text-sm select-none">~$</span>
+          <input
+            ref={inputRef}
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={handleKey}
+            placeholder="ask me anything..."
+            className="flex-1 bg-transparent text-[#D7E2EA] font-mono text-sm placeholder-[#D7E2EA]/25 outline-none caret-purple-400"
+          />
+          <motion.button
+            whileTap={{ scale: 0.9 }}
+            onClick={submit}
+            className="bg-purple-600/40 hover:bg-purple-600/70 border border-purple-500/30 text-white rounded-full p-2.5 transition-colors duration-200"
+          >
+            <Send className="w-3.5 h-3.5" />
+          </motion.button>
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+};
+
+// Floating trigger button — always visible, with a pulse hint
+const AskTheDevButton: React.FC = () => {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <AnimatePresence>{open && <AskTheDevModal onClose={() => setOpen(false)} />}</AnimatePresence>
+
+      <motion.div
+        className="fixed bottom-6 right-6 z-[900] flex flex-col items-end gap-2"
+        initial={{ opacity: 0, scale: 0.6 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ delay: 2, type: 'spring', stiffness: 260, damping: 20 }}
+      >
+        {/* Hint label */}
+        <AnimatePresence>
+          {!open && (
+            <motion.div
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 6 }}
+              className="bg-[#141414] border border-[#D7E2EA]/15 text-[#D7E2EA]/70 text-xs font-mono px-3 py-1.5 rounded-full shadow-lg whitespace-nowrap"
+            >
+              💬 Ask me anything →
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Main button */}
+        <motion.button
+          whileHover={{ scale: 1.1 }}
+          whileTap={{ scale: 0.92 }}
+          onClick={() => setOpen((v) => !v)}
+          className="relative w-14 h-14 rounded-full flex items-center justify-center shadow-[0_0_30px_rgba(182,0,168,0.5)] cursor-pointer"
+          style={{
+            background: 'linear-gradient(135deg, #7621B0 0%, #B600A8 50%, #BE4C00 100%)',
+          }}
+        >
+          {/* Pulse ring */}
+          <span className="absolute inset-0 rounded-full animate-ping opacity-30"
+            style={{ background: 'linear-gradient(135deg, #7621B0, #B600A8)' }}
+          />
+          <Terminal className="w-6 h-6 text-white relative z-10" />
+        </motion.button>
+      </motion.div>
+    </>
+  );
+};
+
+
 // --- MAIN APP ---
 function App() {
   const [profile, setProfile] = useState<ProfileData>(defaultProfile);
   const [services, setServices] = useState<ServiceData[]>(defaultServices);
+  const [projects, setProjects] = useState<ProjectData[]>(defaultProjects);
 
   useEffect(() => {
     document.title = `${profile.name} -- Developer & Content Creator`;
@@ -985,6 +1574,10 @@ function App() {
         setServices(cmsServices);
       }
 
+      const cmsProjects = await getProjects();
+      if (cmsProjects && cmsProjects.length > 0) {
+        setProjects(cmsProjects);
+      }
     };
 
     fetchCMSData();
@@ -998,7 +1591,10 @@ function App() {
       <AboutSection profile={profile} />
       <ServicesSection services={services} />
       <SkillsSection />
+      <CredentialsSection />
+      <ProjectsSection projects={projects} />
       <ContactFooterSection profile={profile} />
+      <AskTheDevButton />
     </div>
   );
 }
