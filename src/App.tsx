@@ -7,10 +7,8 @@ import faceDetectImg from './assets/face_emotion_detection.png';
 import faceNodesImg from './assets/face_nodes.png';
 import {
   getProfile,
-  getServices,
   getProjects,
   type ProfileData,
-  type ServiceData,
   type ProjectData,
 } from './sanity';
 
@@ -458,7 +456,7 @@ const DakshHero: React.FC<{ profile: ProfileData }> = ({ profile }) => {
         <nav className="flex items-center justify-between px-6 md:px-10 pt-6 md:pt-8 w-full z-30 relative">
           <span className="text-[#D7E2EA] font-semibold text-lg tracking-wider">{profile.name.toUpperCase()}</span>
           <div className="flex items-center gap-4 sm:gap-6 md:gap-10">
-            {['About', 'Services', 'Skills', 'Credentials', 'Projects', 'Contact'].map((link) => (
+            {['About', 'Skills', 'Credentials', 'Projects', 'Contact'].map((link) => (
               <a
                 key={link}
                 href={`#daksh-${link.toLowerCase()}`}
@@ -665,41 +663,7 @@ const AboutSection: React.FC<{ profile: ProfileData }> = ({ profile }) => {
   );
 };
 
-// 4. ServicesSection Component (Personalized for Daksh)
-const ServicesSection: React.FC<{ services: ServiceData[] }> = ({ services }) => {
-  return (
-    <section id="daksh-services" className="bg-white rounded-t-[40px] sm:rounded-t-[50px] md:rounded-t-[60px] relative z-20 px-5 sm:px-8 md:px-10 py-20 sm:py-24 md:py-32">
-      <div className="max-w-5xl mx-auto flex flex-col items-center">
-        <FadeIn delay={0}>
-          <h2 className="text-[#0C0C0C] font-black uppercase text-center text-[clamp(3rem,12vw,160px)] mb-16 sm:mb-20 md:mb-28">
-            Services
-          </h2>
-        </FadeIn>
-        <div className="w-full border-t border-[#0C0C0C]/15">
-          {services.map((svc, i) => (
-            <FadeIn key={svc.num + '-' + i} delay={i * 0.1} y={30} className="w-full">
-              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between py-8 sm:py-10 md:py-12 border-b border-[#0C0C0C]/15 gap-4 sm:gap-10">
-                <span className="font-black text-[#0C0C0C] text-[clamp(3rem,10vw,140px)] leading-none select-none">
-                  {svc.num}
-                </span>
-                <div className="flex-1 flex flex-col gap-2">
-                  <h3 className="font-medium uppercase text-[#0C0C0C] text-[clamp(1rem,2.2vw,2.1rem)]">
-                    {svc.name}
-                  </h3>
-                  <p className="font-light leading-relaxed text-[#0C0C0C] opacity-60 max-w-2xl text-[clamp(0.85rem,1.6vw,1.25rem)]">
-                    {svc.desc}
-                  </p>
-                </div>
-              </div>
-            </FadeIn>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-};
-
-// 4.5 SkillsSection Component (Personalized for Daksh)
+// 4. SkillsSection Component (Personalized for Daksh)
 interface SkillData {
   name: string;
   category: string;
@@ -771,7 +735,7 @@ const SkillsSection: React.FC = () => {
   return (
     <section
       id="daksh-skills"
-      className="bg-[#0C0C0C] rounded-t-[40px] sm:rounded-t-[50px] md:rounded-t-[60px] -mt-10 sm:-mt-12 md:-mt-14 z-20 relative px-5 sm:px-8 md:px-10 py-20 sm:py-24 md:py-32"
+      className="bg-[#0C0C0C] border-t border-[#D7E2EA]/10 z-20 relative px-5 sm:px-8 md:px-10 py-20 sm:py-24 md:py-32"
     >
       <div className="max-w-5xl mx-auto flex flex-col items-center">
         <FadeIn delay={0}>
@@ -937,34 +901,6 @@ const defaultProfile: ProfileData = {
   twitterUrl: '#twitter',
 };
 
-const defaultServices: ServiceData[] = [
-  {
-    num: '01',
-    name: 'Web Development',
-    desc: 'Building responsive, modern, and high-performance web applications using React, TypeScript, and Tailwind CSS.',
-  },
-  {
-    num: '02',
-    name: 'AI Integration',
-    desc: 'Leveraging large language models and AI APIs to build intelligent agents, chatbots, and automation workflows.',
-  },
-  {
-    num: '03',
-    name: 'Content Creation',
-    desc: 'Producing programming tutorials, technical articles, and developer education content to share knowledge with the community.',
-  },
-  {
-    num: '04',
-    name: 'UI/UX Design',
-    desc: 'Designing intuitive and clean user interfaces that ensure smooth and accessible user experiences.',
-  },
-  {
-    num: '05',
-    name: 'Open Source',
-    desc: 'Contributing to developer tooling, libraries, and collaborating with global creators on GitHub.',
-  },
-];
-
 // --- CREDENTIALS SECTION (Certificates, Internship, Experience) ---
 
 interface CredentialItem {
@@ -1028,6 +964,16 @@ const credentials: CredentialItem[] = [
     date: 'Feb 10, 2025',
     src: '/cert_nxtwave_ai.jpg',
     description: 'Participated in a hands-on workshop on building Generative AI models, gaining skills essential for the AI era.',
+  },
+  {
+    type: 'image',
+    tag: 'Skills4Future • AI',
+    tagColor: 'from-lime-500 to-green-600',
+    title: 'Green Skills and Artificial Intelligence',
+    issuer: 'Edunet Foundation · AICTE · Shell India Markets Pvt Ltd',
+    date: 'August 2025',
+    src: '/cert_edunet_shell_green_ai.jpg',
+    description: 'Completed the Foundation course on Green Skills and Artificial Intelligence under the Skills4Future Program at Lokmanya Tilak College of Engineering (ID: S4F25_185271).',
   },
 ];
 
@@ -1551,7 +1497,6 @@ const AskTheDevButton: React.FC = () => {
 // --- MAIN APP ---
 function App() {
   const [profile, setProfile] = useState<ProfileData>(defaultProfile);
-  const [services, setServices] = useState<ServiceData[]>(defaultServices);
   const [projects, setProjects] = useState<ProjectData[]>(defaultProjects);
 
   useEffect(() => {
@@ -1569,11 +1514,6 @@ function App() {
         }));
       }
 
-      const cmsServices = await getServices();
-      if (cmsServices && cmsServices.length > 0) {
-        setServices(cmsServices);
-      }
-
       const cmsProjects = await getProjects();
       if (cmsProjects && cmsProjects.length > 0) {
         setProjects(cmsProjects);
@@ -1589,7 +1529,6 @@ function App() {
       <DakshHero profile={profile} />
       <FeaturedVideoSection />
       <AboutSection profile={profile} />
-      <ServicesSection services={services} />
       <SkillsSection />
       <CredentialsSection />
       <ProjectsSection projects={projects} />
