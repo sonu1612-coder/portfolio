@@ -890,8 +890,8 @@ const ContactFooterSection: React.FC<{ profile: ProfileData }> = ({ profile }) =
 const defaultProfile: ProfileData = {
   name: 'Daksh',
   heroTitle: '',
-  heroDescription: 'a developer & content creator driven by crafting modern web solutions and passionate about AI',
-  aboutText: "With more than five years of experience in development and content creation, i focus on web applications, AI integration, and sharing coding tutorials. I truly enjoy building systems that leverage artificial intelligence to solve real-world problems. Let's create something incredible together!",
+  heroDescription: 'a B.Tech AI & ML student crafting intelligent systems, computer vision tools, and modern web apps',
+  aboutText: "I'm Daksh Choudhary, a B.Tech student specializing in Artificial Intelligence & Machine Learning. From leading AI & ML interns as Domain Captain at Uptoskills to completing IBM SkillsBuild and Shell's Skills4Future AI programs, I love turning machine learning ideas into real-world web apps like Face & Emotion Recognition and Nutrify.",
   email: 'dakshchoudhary160@gmail.com',
   phone: '+91 80823 27782',
   profilePicture: profilePic,
@@ -1286,7 +1286,7 @@ const ProjectsSection: React.FC<{ projects: ProjectData[] }> = ({ projects }) =>
 const devAnswers: Record<string, string> = {
   'hello': '> Hey there! Daksh here. Ready to build something cool? 🚀',
   'hi': '> Hey! What do you want to know about me?',
-  'who are you': '> I\'m Daksh — a developer, AI tinkerer, and content creator. I build things that think. 🧠',
+  'who are you': '> I\'m Daksh Choudhary — a B.Tech AI & ML student, builder, and former AI & ML Domain Captain at Uptoskills. I build things that think. 🧠',
   'what is your favorite project': '> My Face & Emotion Recognition app — live at vercel! Real-time AI that reads emotions from your webcam. Still feels like sci-fi. 👁️',
   'favorite project': '> Face & Emotion Recognition (Sem 3 mini-project). It detects faces + emotions in real-time. Check it live → https://face-and-emotion-recognization-powe-taupe.vercel.app/',
   'skills': '> Python, AI/ML, React, C, C++, Java. But my real superpower? I use AI as a force multiplier for everything I build. ⚡',
@@ -1295,7 +1295,7 @@ const devAnswers: Record<string, string> = {
   'aws': '> AWS Amplify powers this site! Global CDN, HTTPS, auto-deploys from GitHub. Chef\'s kiss. ☁️',
   'contact': '> Shoot me an email: dakshchoudhary160@gmail.com — or find me on LinkedIn and GitHub from the links above!',
   'github': '> github.com/sonu1612-coder — I push code regularly. Stars are appreciated 😅',
-  'hobbies': '> Building projects, making dev tutorials, exploring AI tools, and convincing myself I\'ll sleep early. Results: mixed.',
+  'hobbies': '> Building AI projects, experimenting with new ML models, exploring developer tools, and convincing myself I\'ll sleep early. Results: mixed.',
   'coffee': '> Funny you ask — I run on caffeine and curiosity. Java the language, coffee the fuel. ☕',
   'ai': '> AI is my playground. I\'ve built emotion detection, an AI nutrition tracker (Nutrify), and more. I live for this stuff.',
   'nutrify': '> Nutrify is my personal project — an AI-powered nutrition tracker where you log meals and get smart calorie insights. Live at nutrify-sage.vercel.app 🥗',
@@ -1500,7 +1500,7 @@ function App() {
   const [projects, setProjects] = useState<ProjectData[]>(defaultProjects);
 
   useEffect(() => {
-    document.title = `${profile.name} -- Developer & Content Creator`;
+    document.title = `${profile.name} — B.Tech AI & ML Student & Developer`;
   }, [profile.name]);
 
   useEffect(() => {
